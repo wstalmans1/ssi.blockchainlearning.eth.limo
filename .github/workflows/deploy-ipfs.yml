@@ -1,0 +1,54 @@
+name: Deploy HTML to IPFS
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - ".github/workflows/deploy-ipfs.yml"
+  workflow_dispatch:
+
+jobs:
+  pin-to-ipfs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Pin index.html to IPFS (Pinata)
+        id: pin
+        env:
+          PINATA_API_KEY: ${{ secrets.PINATA_API_KEY }}
+          PINATA_SECRET_API_KEY: ${{ secrets.PINATA_SECRET_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PINATA_API_KEY:-}" ] || [ -z "${PINATA_SECRET_API_KEY:-}" ]; then
+            echo "Missing PINATA_API_KEY or PINATA_SECRET_API_KEY repository secrets."
+            exit 1
+          fi
+
+          RESPONSE="$(curl -sS -X POST "https://api.pinata.cloud/pinning/pinFileToIPFS" \
+            -H "pinata_api_key: ${PINATA_API_KEY}" \
+            -H "pinata_secret_api_key: ${PINATA_SECRET_API_KEY}" \
+            -F "file=@index.html" \
+            -F 'pinataMetadata={"name":"ssi-blockchainlearning-index-html"}')"
+
+          CID="$(echo "${RESPONSE}" | jq -r '.IpfsHash // empty')"
+          if [ -z "${CID}" ]; then
+            echo "Pinata response did not contain an IpfsHash."
+            echo "${RESPONSE}"
+            exit 1
+          fi
+
+          echo "cid=${CID}" >> "${GITHUB_OUTPUT}"
+
+      - name: Publish deployment summary
+        run: |
+          echo "### IPFS Deploy Result" >> "${GITHUB_STEP_SUMMARY}"
+          echo "" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- CID: \`${{ steps.pin.outputs.cid }}\`" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- Gateway URL: [https://gateway.pinata.cloud/ipfs/${{ steps.pin.outputs.cid }}](https://gateway.pinata.cloud/ipfs/${{ steps.pin.outputs.cid }})" >> "${GITHUB_STEP_SUMMARY}"

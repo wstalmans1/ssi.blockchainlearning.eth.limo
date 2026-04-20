@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSI forked timeline</title>
+<style>
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f4ef;
+    --bg-tertiary: #faf9f5;
+    --text-primary: #2c2c2a;
+    --text-secondary: #5f5e5a;
+    --text-tertiary: #888780;
+    --border-tertiary: rgba(0,0,0,0.12);
+    --border-secondary: rgba(0,0,0,0.22);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1e1e1c;
+      --bg-secondary: #2c2c2a;
+      --bg-tertiary: #262624;
+      --text-primary: #eeeae1;
+      --text-secondary: #c2c0b6;
+      --text-tertiary: #9c9a92;
+      --border-tertiary: rgba(255,255,255,0.15);
+      --border-secondary: rgba(255,255,255,0.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    padding: 32px 20px 80px;
+  }
+  main {
+    max-width: 1440px;
+    margin: 0 auto;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-tertiary);
+    border-radius: 12px;
+    padding: 28px 32px;
+  }
+  h1 { font-size: 22px; font-weight: 500; margin: 0 0 6px; }
+  .subtitle { color: var(--text-secondary); font-size: 13px; margin-bottom: 24px; }
+  .tl-wrap { padding: 0.5rem 0; font-size: 13px; color: var(--text-primary); }
+  .tl-legend { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 14px; font-size: 12px; }
+  .tl-legend-item { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+  .tl-legend-dot { width: 10px; height: 10px; border-radius: 3px; border: 1px solid; }
+  .tl-scroll { overflow-x: auto; }
+  .tl-grid { position: relative; min-width: 2030px; }
+  .tl-years { position: relative; display: flex; height: 20px; border-bottom: 1px solid var(--border-secondary); }
+  .tl-years-spacer { width: 140px; flex-shrink: 0; position: sticky; left: 0; z-index: 3; background: var(--bg-primary); border-right: 1px solid var(--border-tertiary); }
+  .tl-years-axis { flex: 1; position: relative; }
+  .tl-year-tick { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; color: var(--text-tertiary); white-space: nowrap; }
+  .tl-track { position: relative; display: flex; min-height: 52px; align-items: stretch; border-bottom: 1px solid var(--border-tertiary); }
+  .tl-track:last-child { border-bottom: 0; }
+  .tl-track-label { width: 140px; padding: 8px 14px 8px 0; font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--text-secondary); flex-shrink: 0; position: sticky; left: 0; z-index: 2; background: var(--bg-primary); border-right: 1px solid var(--border-tertiary); }
+  .tl-track-label .sub { font-weight: 400; font-size: 11px; color: var(--text-tertiary); display: block; margin-top: 2px; }
+  .tl-lane { position: relative; flex: 1; min-height: 52px; }
+  .tl-event { position: absolute; transform: translateX(-50%); padding: 3px 7px; border-radius: 5px; font-size: 11px; cursor: pointer; white-space: nowrap; border: 1px solid; line-height: 1.2; transition: transform .12s; }
+  .tl-event:hover { transform: translateX(-50%) translateY(-1px); }
+  .tl-event .yr { font-size: 10px; opacity: .7; margin-right: 3px; }
+  .c-root   { background: #f1efe8; border-color: #b4b2a9; color: #2c2c2a; }
+  .c-hyper  { background: #eeedfe; border-color: #afa9ec; color: #26215c; }
+  .c-w3c    { background: #e6f1fb; border-color: #85b7eb; color: #042c53; }
+  .c-eth    { background: #e1f5ee; border-color: #5dcaa5; color: #04342c; }
+  .c-eu     { background: #faeeda; border-color: #ef9f27; color: #412402; }
+  .c-peer   { background: #faece7; border-color: #f0997b; color: #4a1b0c; }
+  @media (prefers-color-scheme: dark) {
+    .c-root  { background: #2c2c2a; border-color: #5f5e5a; color: #d3d1c7; }
+    .c-hyper { background: #3c3489; border-color: #7f77dd; color: #cecbf6; }
+    .c-w3c   { background: #0c447c; border-color: #378add; color: #b5d4f4; }
+    .c-eth   { background: #085041; border-color: #1d9e75; color: #9fe1cb; }
+    .c-eu    { background: #633806; border-color: #ba7517; color: #fac775; }
+    .c-peer  { background: #712b13; border-color: #d85a30; color: #f5c4b3; }
+  }
+  .info-bar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: var(--bg-primary);
+    border-top: 1px solid var(--border-secondary);
+    padding: 14px 24px;
+    font-size: 13px; color: var(--text-primary);
+    transform: translateY(100%);
+    transition: transform .2s ease-out;
+    z-index: 10;
+    line-height: 1.5;
+  }
+  .info-bar.show { transform: translateY(0); }
+  .info-bar .close {
+    float: right; cursor: pointer; color: var(--text-tertiary);
+    margin-left: 16px; font-size: 16px; line-height: 1; padding: 2px 6px;
+  }
+  .info-bar .close:hover { color: var(--text-primary); }
+  .info-bar .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 11px; margin-right: 8px; vertical-align: middle;
+  }
+  .reading-notes {
+    margin-top: 28px; padding-top: 20px;
+    border-top: 1px solid var(--border-tertiary);
+    font-size: 13px; color: var(--text-secondary);
+  }
+  .reading-notes h2 { font-size: 15px; font-weight: 500; margin: 0 0 8px; color: var(--text-primary); }
+  .reading-notes p { margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SSI forked timeline</h1>
+  <div class="subtitle">Six ideological streams in self-sovereign identity, 2005–2026. Click any event for context.</div>
+  <div class="tl-wrap">
+    <div class="tl-legend">
+      <span class="tl-legend-item"><span class="tl-legend-dot c-root"></span>Roots &amp; concepts</span>
+      <span class="tl-legend-item"><span class="tl-legend-dot c-hyper"></span>Hyperledger / Sovrin</span>
+      <span class="tl-legend-item"><span class="tl-legend-dot c-w3c"></span>W3C / DIF / OIDF</span>
+      <span class="tl-legend-item"><span class="tl-legend-dot c-eth"></span>Ethereum-native</span>
+      <span class="tl-legend-item"><span class="tl-legend-dot c-eu"></span>EU-regulated</span>
+      <span class="tl-legend-item"><span class="tl-legend-dot c-peer"></span>Peer attestation / ZK</span>
+    </div>
+    <div class="tl-scroll">
+      <div class="tl-grid">
+        <div class="tl-years"><div class="tl-years-spacer"></div><div class="tl-years-axis" id="tl-years-axis"></div></div>
+        <div id="tl-tracks"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reading-notes">
+    <h2>Reading the forks</h2>
+    <p><strong>Roots &amp; concepts</strong> — Shared substrate (PGP's Web of Trust, Kim Cameron's <em>Laws of Identity</em>, Bitcoin, Ethereum, Christopher Allen's <em>Path to SSI</em>). Not a fork; the ground everyone builds on.</p>
+    <p><strong>Hyperledger / Sovrin</strong> — Classical SSI. Ideology: SSI needs its own neutral, permissioned ledger and purpose-built protocols (AnonCreds, DIDComm).</p>
+    <p><strong>W3C / DIF / OIDF</strong> — Format-neutral standards. Ideology: SSI should be ledger-agnostic and interoperate across rails.</p>
+    <p><strong>Ethereum-native</strong> — Identity as a smart-contract primitive. Ideology: the chain <em>is</em> the trust root.</p>
+    <p><strong>EU-regulated</strong> — State-anchored identity with legal recognition. Ideology: legitimacy derives from the state.</p>
+    <p><strong>Peer attestation / ZK</strong> — Composability-first. Ideology: sovereignty comes from no privileged issuer, not from well-structured credentials.</p>
+    <p style="margin-top: 16px;"><em>Three convergence moments:</em> 2017 (DIF, VC WG, Indy, ERC-725 — the Big Bang), 2022 (DID Core Rec, Soulbound, Worldcoin/Polygon ID/Gitcoin Passport, eIDAS 2 negotiation — the tracks start competing), 2026 (EUDI rollout deadline forces everyone else to decide).</p>
+  </div>
+</main>
+
+<div class="info-bar" id="info-bar">
+  <span class="close" id="info-close" aria-label="Close">×</span>
+  <span class="tag" id="info-tag"></span>
+  <strong id="info-title"></strong>
+  <div id="info-desc" style="margin-top: 4px; color: var(--text-secondary);"></div>
+</div>
+
+<script>
+  const YEAR_MIN = 2005, YEAR_MAX = 2026;
+  const PAD_LEFT = 4, PAD_RIGHT = 3;
+  const pct = y => PAD_LEFT + ((y - YEAR_MIN) / (YEAR_MAX - YEAR_MIN)) * (100 - PAD_LEFT - PAD_RIGHT);
+  const TRACKS = [
+    { id: 'root', label: 'Roots & concepts', sub: 'Shared substrate', cls: 'c-root', events: [
+      { y: 2005, t: 'Laws of Identity', p: "Kim Cameron's Laws of Identity (Microsoft, 2005) — seven principles for a universal identity metasystem. Framed the problems SSI would later try to solve." },
+      { y: 2005, t: 'IIW launched', p: "The Internet Identity Workshop began in 2005 as an unconference where the identity community meets twice a year. Key venue where SSI concepts were incubated.", off: 22 },
+      { y: 2009, t: 'Bitcoin', p: "Bitcoin (2009) introduced public-key-as-identity at population scale, and proved decentralized consensus was possible. Part of the substrate SSI draws from." },
+      { y: 2012, t: 'OAuth 2.0', p: "OAuth 2.0 (RFC 6749, 2012) — the delegation protocol that later became the pipe OID4VCI/OID4VP retrofit verifiable credentials onto." },
+      { y: 2015, t: 'Ethereum', p: "Ethereum (July 2015) made smart-contract identity tractable, enabling the onchain-identity fork with uPort and later ERC-725." },
+      { y: 2015, t: 'Rebooting WoT', p: "Rebooting Web of Trust workshops began in 2015, led by Christopher Allen and others. Where DIDs, VCs, and SSI conceptual work was hammered out.", off: 22 },
+      { y: 2016, t: 'Allen: Path to SSI', p: "Christopher Allen's The Path to Self-Sovereign Identity (2016) crystallised the term and laid down the ten principles. The closest thing to a founding document." }
+    ]},
+    { id: 'hyper', label: 'Hyperledger / Sovrin', sub: 'Classical SSI', cls: 'c-hyper', events: [
+      { y: 2016, t: 'Sovrin Foundation', p: "Sovrin Foundation (Sep 2016) — nonprofit governance body for a public permissioned ledger purpose-built for SSI. Technology from Evernym." },
+      { y: 2017, t: 'Hyperledger Indy', p: "Hyperledger Indy (2017) — the open-source codebase behind Sovrin, donated to Linux Foundation. The ledger layer of the classical SSI stack." },
+      { y: 2019, t: 'Hyperledger Aries', p: "Hyperledger Aries (2019) — the client/wallet/agent layer above Indy, introducing DIDComm messaging and Aries RFCs for credential exchange." },
+      { y: 2021, t: 'AnonCreds 1.0', p: "AnonCreds 1.0 (2021) — the Sovrin-native credential format with built-in ZKP-based selective disclosure. Predates SD-JWT VC." },
+      { y: 2022, t: 'AnonCreds WG', p: "AnonCreds became its own Hyperledger working group in 2022, detaching from Indy specifically so it could support other ledgers.", off: 22 }
+    ]},
+    { id: 'w3c', label: 'W3C / DIF / OIDF', sub: 'Format-neutral standards', cls: 'c-w3c', events: [
+      { y: 2014, t: 'OpenID Connect', p: "OpenID Connect (2014) — OAuth 2.0 + identity layer from OpenID Foundation. Same team would later produce OID4VCI/OID4VP." },
+      { y: 2017, t: 'DIF founded', p: "Decentralized Identity Foundation announced at Consensus 2017 by Microsoft, ConsenSys, Blockstack. Sibling to W3C; focuses on interop tooling." },
+      { y: 2017, t: 'VC WG', p: "W3C Verifiable Credentials Working Group chartered in 2017, evolving from the earlier Verifiable Claims Task Force.", off: 22 },
+      { y: 2019, t: 'VCDM 1.0', p: "Verifiable Credentials Data Model 1.0 became a W3C Recommendation in November 2019 — the foundational VC spec." },
+      { y: 2020, t: 'did:ion', p: "did:ion (2020) — Microsoft's Sidetree-based DID method anchored to Bitcoin. Showed DIDs could scale via off-chain computation." },
+      { y: 2022, t: 'DID Core 1.0', p: "DID Core 1.0 reached W3C Recommendation status in July 2022 — the DID layer finally standardized after years of debate." },
+      { y: 2022, t: 'VCDM 1.1', p: "VC Data Model 1.1 (March 2022) — incremental update to the 2019 spec.", off: 22 },
+      { y: 2022, t: 'OID4VCI ID1', p: "OID4VCI Implementer's Draft 1 (2022) — OpenID Foundation's VC issuance protocol. Would become the EU's chosen exchange mechanism.", off: 44 },
+      { y: 2025, t: 'OID4VCI Final', p: "OID4VCI 1.0 Final published September 2025, with significant breaking changes from ID1." },
+      { y: 2025, t: 'VCDM 2.0', p: "VC Data Model 2.0 — substantial revision covering new securing mechanisms and alignment with SD-JWT VC.", off: 22 }
+    ]},
+    { id: 'eth', label: 'Ethereum-native', sub: 'Chain as trust root', cls: 'c-eth', events: [
+      { y: 2015, t: 'uPort begins', p: "uPort started at ConsenSys in 2015 — the first serious attempt at blockchain-based SSI. Whitepaper draft 2016. Evolved into Serto and Veramo in 2021." },
+      { y: 2017, t: 'ERC-725 / 735', p: "ERC-725 and ERC-735 proposed by Fabian Vogelsteller and Tyler Yasaka in October 2017. Smart-contract-based identity with keys and claims." },
+      { y: 2018, t: 'ERC-725 Alliance', p: "ERC-725 Alliance formed August 2018 to drive adoption. Early implementers included Origin Protocol and Coinbase." },
+      { y: 2018, t: 'LUKSO founded', p: "LUKSO founded by Vogelsteller and Marjorie Hernandez in 2017-2018 — an Ethereum twin blockchain focused on Universal Profiles (identity-native accounts).", off: 22 },
+      { y: 2019, t: 'T-REX v1', p: "Tokeny's T-REX (Token for Regulated Exchanges) whitepaper introduced the permissioned-token model that would become ERC-3643." },
+      { y: 2021, t: 'Serto + Veramo', p: "uPort split in 2021 into Serto (enterprise SSI platform) and Veramo (open-source DID/VC framework)." },
+      { y: 2023, t: 'ERC-3643', p: "ERC-3643 officially finalized in 2023 — the T-REX protocol standardised for tokenised securities. Uses ONCHAINID (ERC-734/735)." },
+      { y: 2023, t: 'LUKSO mainnet', p: "LUKSO mainnet launched 2023 with Universal Profiles and a suite of LSP (LUKSO Standard Proposals) generalising ERC-725.", off: 22 },
+      { y: 2023, t: 'ERC-4337', p: "ERC-4337 account abstraction deployed on Ethereum mainnet March 2023 — enables smart-contract wallets without protocol changes.", off: 44 }
+    ]},
+    { id: 'eu', label: 'EU-regulated', sub: 'State-anchored', cls: 'c-eu', events: [
+      { y: 2014, t: 'eIDAS 1', p: "eIDAS Regulation (2014) — original EU framework for electronic identification and trust services. Pre-SSI in design." },
+      { y: 2019, t: 'EBSI + ESSIF', p: "European Blockchain Services Infrastructure launched 2019, alongside ESSIF (European Self-Sovereign Identity Framework). First EU foray into SSI." },
+      { y: 2021, t: 'eIDAS 2 proposed', p: "Proposal for eIDAS 2.0 published June 2021, introducing the European Digital Identity Wallet concept." },
+      { y: 2024, t: 'eIDAS 2 adopted', p: "eIDAS 2.0 (Regulation EU 2024/1183) adopted in May 2024, mandating EUDI Wallets across all member states." },
+      { y: 2024, t: 'Implementing Acts', p: "Implementing Acts of eIDAS 2 (2024) — the detailed technical and governance rules. Define ARF requirements.", off: 22 },
+      { y: 2026, t: 'EUDI rollout', p: "End of 2026 — the hard deadline by which every EU member state must provide at least one EUDI Wallet to citizens." }
+    ]},
+    { id: 'peer', label: 'Peer attestation / ZK', sub: 'Composability-first', cls: 'c-peer', events: [
+      { y: 2019, t: 'Semaphore', p: "Semaphore (PSE / Ethereum Foundation, 2019) — ZK-SNARK group membership proofs. Foundation for later anonymous reputation systems." },
+      { y: 2019, t: 'BrightID', p: "BrightID (2019) — social-graph proof-of-personhood. No biometrics, relies on verification parties and social trust.", off: 22 },
+      { y: 2021, t: 'Proof of Humanity', p: "Proof of Humanity (2021) — deposit-backed human registry tied to Kleros arbitration. Has seen forks and governance struggles." },
+      { y: 2022, t: 'Soulbound paper', p: "Weyl, Ohlhaver, and Buterin's Decentralized Society: Finding Web3's Soul (May 2022) — the 'soulbound tokens' manifesto seeding peer attestation." },
+      { y: 2022, t: 'Polygon ID', p: "Polygon ID (launched 2022) — ZK-based credential stack using Circom circuits. SDK for dApps to verify credentials privately.", off: 22 },
+      { y: 2022, t: 'Gitcoin Passport', p: "Gitcoin Passport (2022) — aggregates sybil-resistance signals from many providers into a portable score for airdrops and grants.", off: 44 },
+      { y: 2022, t: 'Worldcoin / World ID', p: "Worldcoin launched 2022 with World ID — ZK-based proof-of-personhood using iris biometrics. Controversial on privacy and coercion grounds." },
+      { y: 2023, t: 'EAS mainnet', p: "Ethereum Attestation Service deployed to mainnet 2023 — two simple contracts (SchemaRegistry + EAS) enabling permissionless onchain or offchain attestations." },
+      { y: 2024, t: 'Humanity Protocol', p: "Humanity Protocol (2024) — palm-print based proof-of-personhood, positioned as an alternative to World ID's iris scanning." }
+    ]}
+  ];
+  const yearsEl = document.getElementById('tl-years-axis');
+  for (let y = 2005; y <= 2026; y += 2) {
+    const t = document.createElement('div');
+    t.className = 'tl-year-tick';
+    t.style.left = pct(y) + '%';
+    t.textContent = y;
+    yearsEl.appendChild(t);
+  }
+  const TRACK_LABELS = {
+    root: 'Roots & concepts', hyper: 'Hyperledger / Sovrin', w3c: 'W3C / DIF / OIDF',
+    eth: 'Ethereum-native', eu: 'EU-regulated', peer: 'Peer attestation / ZK'
+  };
+  const tracksEl = document.getElementById('tl-tracks');
+  const infoBar = document.getElementById('info-bar');
+  const infoTag = document.getElementById('info-tag');
+  const infoTitle = document.getElementById('info-title');
+  const infoDesc = document.getElementById('info-desc');
+  function showInfo(trackCls, trackId, year, title, desc) {
+    infoTag.className = 'tag ' + trackCls;
+    infoTag.textContent = TRACK_LABELS[trackId];
+    infoTitle.textContent = year + ' — ' + title;
+    infoDesc.textContent = desc;
+    infoBar.classList.add('show');
+  }
+  document.getElementById('info-close').onclick = () => infoBar.classList.remove('show');
+  TRACKS.forEach(tr => {
+    const row = document.createElement('div');
+    row.className = 'tl-track';
+    const lbl = document.createElement('div');
+    lbl.className = 'tl-track-label';
+    lbl.innerHTML = tr.label + '<span class="sub">' + tr.sub + '</span>';
+    row.appendChild(lbl);
+    const lane = document.createElement('div');
+    lane.className = 'tl-lane';
+    tr.events.forEach(ev => {
+      const e = document.createElement('div');
+      e.className = 'tl-event ' + tr.cls;
+      e.style.left = pct(ev.y) + '%';
+      e.style.top = (6 + (ev.off || 0)) + 'px';
+      e.innerHTML = '<span class="yr">' + ev.y + '</span>' + ev.t;
+      e.onclick = () => showInfo(tr.cls, tr.id, ev.y, ev.t, ev.p);
+      lane.appendChild(e);
+    });
+    const maxOff = Math.max(0, ...tr.events.map(ev => ev.off || 0));
+    lane.style.minHeight = (30 + maxOff) + 'px';
+    row.appendChild(lane);
+    tracksEl.appendChild(row);
+  });
+</script>
+</body>
+</html>
