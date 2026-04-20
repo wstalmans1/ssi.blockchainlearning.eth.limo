@@ -101,6 +101,9 @@
     display: inline-block; padding: 2px 8px; border-radius: 4px;
     font-size: 11px; margin-right: 8px; vertical-align: middle;
   }
+  .info-stack { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .info-stack-label { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 2px; font-weight: 500; }
+  .info-stack-chip { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--bg-secondary); border: 1px solid var(--border-tertiary); color: var(--text-secondary); white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
   .reading-notes {
     margin-top: 28px; padding-top: 20px;
     border-top: 1px solid var(--border-tertiary);
@@ -148,6 +151,7 @@
   <span class="tag" id="info-tag"></span>
   <strong id="info-title"></strong>
   <div id="info-desc" style="margin-top: 4px; color: var(--text-secondary);"></div>
+  <div class="info-stack" id="info-stack"></div>
 </div>
 
 <script>
@@ -156,62 +160,62 @@
   const pct = y => PAD_LEFT + ((y - YEAR_MIN) / (YEAR_MAX - YEAR_MIN)) * (100 - PAD_LEFT - PAD_RIGHT);
   const TRACKS = [
     { id: 'root', label: 'Roots & concepts', sub: 'Shared substrate', cls: 'c-root', events: [
-      { y: 2005, t: 'Laws of Identity', p: "Kim Cameron's Laws of Identity (Microsoft, 2005) — seven principles for a universal identity metasystem. Framed the problems SSI would later try to solve." },
-      { y: 2005, t: 'IIW launched', p: "The Internet Identity Workshop began in 2005 as an unconference where the identity community meets twice a year. Key venue where SSI concepts were incubated.", off: 22 },
-      { y: 2009, t: 'Bitcoin', p: "Bitcoin (2009) introduced public-key-as-identity at population scale, and proved decentralized consensus was possible. Part of the substrate SSI draws from." },
-      { y: 2012, t: 'OAuth 2.0', p: "OAuth 2.0 (RFC 6749, 2012) — the delegation protocol that later became the pipe OID4VCI/OID4VP retrofit verifiable credentials onto." },
-      { y: 2015, t: 'Ethereum', p: "Ethereum (July 2015) made smart-contract identity tractable, enabling the onchain-identity fork with uPort and later ERC-725." },
-      { y: 2015, t: 'Rebooting WoT', p: "Rebooting Web of Trust workshops began in 2015, led by Christopher Allen and others. Where DIDs, VCs, and SSI conceptual work was hammered out.", off: 22 },
-      { y: 2016, t: 'Allen: Path to SSI', p: "Christopher Allen's The Path to Self-Sovereign Identity (2016) crystallised the term and laid down the ten principles. The closest thing to a founding document." }
+      { y: 2005, t: 'Laws of Identity', p: "Kim Cameron's Laws of Identity (Microsoft, 2005) — seven principles for a universal identity metasystem. Framed the problems SSI would later try to solve.", s: ['Conceptual framework', '7 principles', 'No implementation'] },
+      { y: 2005, t: 'IIW launched', p: "The Internet Identity Workshop began in 2005 as an unconference where the identity community meets twice a year. Key venue where SSI concepts were incubated.", off: 22, s: ['Unconference', 'Biannual', 'Community venue'] },
+      { y: 2009, t: 'Bitcoin', p: "Bitcoin (2009) introduced public-key-as-identity at population scale, and proved decentralized consensus was possible. Part of the substrate SSI draws from.", s: ['PoW', 'ECDSA secp256k1', 'SHA-256', 'UTXO model'] },
+      { y: 2012, t: 'OAuth 2.0', p: "OAuth 2.0 (RFC 6749, 2012) — the delegation protocol that later became the pipe OID4VCI/OID4VP retrofit verifiable credentials onto.", s: ['RFC 6749', 'Bearer tokens', 'HTTPS', 'JSON'] },
+      { y: 2015, t: 'Ethereum', p: "Ethereum (July 2015) made smart-contract identity tractable, enabling the onchain-identity fork with uPort and later ERC-725.", s: ['EVM', 'Solidity', 'Keccak-256', 'PoS (post-2022)'] },
+      { y: 2015, t: 'Rebooting WoT', p: "Rebooting Web of Trust workshops began in 2015, led by Christopher Allen and others. Where DIDs, VCs, and SSI conceptual work was hammered out.", off: 22, s: ['Workshop series', 'Produced DID/VC papers'] },
+      { y: 2016, t: 'Allen: Path to SSI', p: "Christopher Allen's The Path to Self-Sovereign Identity (2016) crystallised the term and laid down the ten principles. The closest thing to a founding document.", s: ['Conceptual paper', '10 principles'] }
     ]},
     { id: 'hyper', label: 'Hyperledger / Sovrin', sub: 'Classical SSI', cls: 'c-hyper', events: [
-      { y: 2016, t: 'Sovrin Foundation', p: "Sovrin Foundation (Sep 2016) — nonprofit governance body for a public permissioned ledger purpose-built for SSI. Technology from Evernym." },
-      { y: 2017, t: 'Hyperledger Indy', p: "Hyperledger Indy (2017) — the open-source codebase behind Sovrin, donated to Linux Foundation. The ledger layer of the classical SSI stack." },
-      { y: 2019, t: 'Hyperledger Aries', p: "Hyperledger Aries (2019) — the client/wallet/agent layer above Indy, introducing DIDComm messaging and Aries RFCs for credential exchange." },
-      { y: 2021, t: 'AnonCreds 1.0', p: "AnonCreds 1.0 (2021) — the Sovrin-native credential format with built-in ZKP-based selective disclosure. Predates SD-JWT VC." },
-      { y: 2022, t: 'AnonCreds WG', p: "AnonCreds became its own Hyperledger working group in 2022, detaching from Indy specifically so it could support other ledgers.", off: 22 }
+      { y: 2016, t: 'Sovrin Foundation', p: "Sovrin Foundation (Sep 2016) — nonprofit governance body for a public permissioned ledger purpose-built for SSI. Technology from Evernym.", s: ['Sovrin Network', 'Governance Framework', 'Stewards model', 'did:sov'] },
+      { y: 2017, t: 'Hyperledger Indy', p: "Hyperledger Indy (2017) — the open-source codebase behind Sovrin, donated to Linux Foundation. The ledger layer of the classical SSI stack.", s: ['Plenum consensus', 'Indy SDK', 'Ursa crypto', 'did:indy'] },
+      { y: 2019, t: 'Hyperledger Aries', p: "Hyperledger Aries (2019) — the client/wallet/agent layer above Indy, introducing DIDComm messaging and Aries RFCs for credential exchange.", s: ['DIDComm v1/v2', 'Aries RFCs', 'Aries Frameworks (JS/Py/Go/.NET)'] },
+      { y: 2021, t: 'AnonCreds 1.0', p: "AnonCreds 1.0 (2021) — the Sovrin-native credential format with built-in ZKP-based selective disclosure. Predates SD-JWT VC.", s: ['CL signatures (Camenisch-Lysyanskaya)', 'ZKP', 'Revocation Registries'] },
+      { y: 2022, t: 'AnonCreds WG', p: "AnonCreds became its own Hyperledger working group in 2022, detaching from Indy specifically so it could support other ledgers.", off: 22, s: ['Ledger-agnostic', 'did:web support', 'BBS+ exploration'] }
     ]},
     { id: 'w3c', label: 'W3C / DIF / OIDF', sub: 'Format-neutral standards', cls: 'c-w3c', events: [
-      { y: 2014, t: 'OpenID Connect', p: "OpenID Connect (2014) — OAuth 2.0 + identity layer from OpenID Foundation. Same team would later produce OID4VCI/OID4VP." },
-      { y: 2017, t: 'DIF founded', p: "Decentralized Identity Foundation announced at Consensus 2017 by Microsoft, ConsenSys, Blockstack. Sibling to W3C; focuses on interop tooling." },
-      { y: 2017, t: 'VC WG', p: "W3C Verifiable Credentials Working Group chartered in 2017, evolving from the earlier Verifiable Claims Task Force.", off: 22 },
-      { y: 2019, t: 'VCDM 1.0', p: "Verifiable Credentials Data Model 1.0 became a W3C Recommendation in November 2019 — the foundational VC spec." },
-      { y: 2020, t: 'did:ion', p: "did:ion (2020) — Microsoft's Sidetree-based DID method anchored to Bitcoin. Showed DIDs could scale via off-chain computation." },
-      { y: 2022, t: 'DID Core 1.0', p: "DID Core 1.0 reached W3C Recommendation status in July 2022 — the DID layer finally standardized after years of debate." },
-      { y: 2022, t: 'VCDM 1.1', p: "VC Data Model 1.1 (March 2022) — incremental update to the 2019 spec.", off: 22 },
-      { y: 2022, t: 'OID4VCI ID1', p: "OID4VCI Implementer's Draft 1 (2022) — OpenID Foundation's VC issuance protocol. Would become the EU's chosen exchange mechanism.", off: 44 },
-      { y: 2025, t: 'OID4VCI Final', p: "OID4VCI 1.0 Final published September 2025, with significant breaking changes from ID1." },
-      { y: 2025, t: 'VCDM 2.0', p: "VC Data Model 2.0 — substantial revision covering new securing mechanisms and alignment with SD-JWT VC.", off: 22 }
+      { y: 2014, t: 'OpenID Connect', p: "OpenID Connect (2014) — OAuth 2.0 + identity layer from OpenID Foundation. Same team would later produce OID4VCI/OID4VP.", s: ['OAuth 2.0', 'JWT', 'JWS / JWE', 'Discovery'] },
+      { y: 2017, t: 'DIF founded', p: "Decentralized Identity Foundation announced at Consensus 2017 by Microsoft, ConsenSys, Blockstack. Sibling to W3C; focuses on interop tooling.", s: ['Standards body', 'Hosts WGs', 'Sidetree / DIDComm / PE'] },
+      { y: 2017, t: 'VC WG', p: "W3C Verifiable Credentials Working Group chartered in 2017, evolving from the earlier Verifiable Claims Task Force.", off: 22, s: ['W3C Working Group', 'Produces VCDM specs'] },
+      { y: 2019, t: 'VCDM 1.0', p: "Verifiable Credentials Data Model 1.0 became a W3C Recommendation in November 2019 — the foundational VC spec.", s: ['JSON-LD', 'RDF', 'Linked Data Proofs', 'VC-JWT'] },
+      { y: 2020, t: 'did:ion', p: "did:ion (2020) — Microsoft's Sidetree-based DID method anchored to Bitcoin. Showed DIDs could scale via off-chain computation.", s: ['Sidetree protocol', 'Bitcoin anchoring', 'IPFS'] },
+      { y: 2022, t: 'DID Core 1.0', p: "DID Core 1.0 reached W3C Recommendation status in July 2022 — the DID layer finally standardized after years of debate.", s: ['Abstract data model', 'JSON / JSON-LD / CBOR', 'DID methods registry'] },
+      { y: 2022, t: 'VCDM 1.1', p: "VC Data Model 1.1 (March 2022) — incremental update to the 2019 spec.", off: 22, s: ['JSON-LD', 'VC-JWT', 'Clarifications'] },
+      { y: 2022, t: 'OID4VCI ID1', p: "OID4VCI Implementer's Draft 1 (2022) — OpenID Foundation's VC issuance protocol. Would become the EU's chosen exchange mechanism.", off: 44, s: ['OAuth 2.0', 'PAR', 'Pre-authorized code flow', 'credential_offer'] },
+      { y: 2025, t: 'OID4VCI Final', p: "OID4VCI 1.0 Final published September 2025, with significant breaking changes from ID1.", s: ['Breaking changes from ID1', 'SD-JWT VC aligned', 'mso_mdoc support'] },
+      { y: 2025, t: 'VCDM 2.0', p: "VC Data Model 2.0 — substantial revision covering new securing mechanisms and alignment with SD-JWT VC.", off: 22, s: ['JOSE', 'COSE', 'Data Integrity Proofs', 'BBS+'] }
     ]},
     { id: 'eth', label: 'Ethereum-native', sub: 'Chain as trust root', cls: 'c-eth', events: [
-      { y: 2015, t: 'uPort begins', p: "uPort started at ConsenSys in 2015 — the first serious attempt at blockchain-based SSI. Whitepaper draft 2016. Evolved into Serto and Veramo in 2021." },
-      { y: 2017, t: 'ERC-725 / 735', p: "ERC-725 and ERC-735 proposed by Fabian Vogelsteller and Tyler Yasaka in October 2017. Smart-contract-based identity with keys and claims." },
-      { y: 2018, t: 'ERC-725 Alliance', p: "ERC-725 Alliance formed August 2018 to drive adoption. Early implementers included Origin Protocol and Coinbase." },
-      { y: 2018, t: 'LUKSO founded', p: "LUKSO founded by Vogelsteller and Marjorie Hernandez in 2017-2018 — an Ethereum twin blockchain focused on Universal Profiles (identity-native accounts).", off: 22 },
-      { y: 2019, t: 'T-REX v1', p: "Tokeny's T-REX (Token for Regulated Exchanges) whitepaper introduced the permissioned-token model that would become ERC-3643." },
-      { y: 2021, t: 'Serto + Veramo', p: "uPort split in 2021 into Serto (enterprise SSI platform) and Veramo (open-source DID/VC framework)." },
-      { y: 2023, t: 'ERC-3643', p: "ERC-3643 officially finalized in 2023 — the T-REX protocol standardised for tokenised securities. Uses ONCHAINID (ERC-734/735)." },
-      { y: 2023, t: 'LUKSO mainnet', p: "LUKSO mainnet launched 2023 with Universal Profiles and a suite of LSP (LUKSO Standard Proposals) generalising ERC-725.", off: 22 },
-      { y: 2023, t: 'ERC-4337', p: "ERC-4337 account abstraction deployed on Ethereum mainnet March 2023 — enables smart-contract wallets without protocol changes.", off: 44 }
+      { y: 2015, t: 'uPort begins', p: "uPort started at ConsenSys in 2015 — the first serious attempt at blockchain-based SSI. Whitepaper draft 2016. Evolved into Serto and Veramo in 2021.", s: ['Solidity', 'did:ethr', 'JS libraries', 'JWT VCs'] },
+      { y: 2017, t: 'ERC-725 / 735', p: "ERC-725 and ERC-735 proposed by Fabian Vogelsteller and Tyler Yasaka in October 2017. Smart-contract-based identity with keys and claims.", s: ['Solidity', 'Smart-contract account', 'Keys + claims', 'ERC-734 spin-off'] },
+      { y: 2018, t: 'ERC-725 Alliance', p: "ERC-725 Alliance formed August 2018 to drive adoption. Early implementers included Origin Protocol and Coinbase.", s: ['Community consortium', 'Origin Protocol impl.', 'Coinbase impl.'] },
+      { y: 2018, t: 'LUKSO founded', p: "LUKSO founded by Vogelsteller and Marjorie Hernandez in 2017-2018 — an Ethereum twin blockchain focused on Universal Profiles (identity-native accounts).", off: 22, s: ['EVM-compatible chain', 'Universal Profiles', 'LSP standards family'] },
+      { y: 2019, t: 'T-REX v1', p: "Tokeny's T-REX (Token for Regulated Exchanges) whitepaper introduced the permissioned-token model that would become ERC-3643.", s: ['Solidity', 'ERC-20 + compliance', 'ONCHAINID', 'Identity Registry'] },
+      { y: 2021, t: 'Serto + Veramo', p: "uPort split in 2021 into Serto (enterprise SSI platform) and Veramo (open-source DID/VC framework).", s: ['Veramo (TypeScript)', 'did:ethr / did:key / did:web', 'VC-JWT', 'Modular plugins'] },
+      { y: 2023, t: 'ERC-3643', p: "ERC-3643 officially finalized in 2023 — the T-REX protocol standardised for tokenised securities. Uses ONCHAINID (ERC-734/735).", s: ['Solidity', 'ERC-734/735 (ONCHAINID)', 'Identity Registry', 'Modular Compliance'] },
+      { y: 2023, t: 'LUKSO mainnet', p: "LUKSO mainnet launched 2023 with Universal Profiles and a suite of LSP (LUKSO Standard Proposals) generalising ERC-725.", off: 22, s: ['LSP0-ERC725Account', 'LSP6-KeyManager', 'LSP1-UniversalReceiver'] },
+      { y: 2023, t: 'ERC-4337', p: "ERC-4337 account abstraction deployed on Ethereum mainnet March 2023 — enables smart-contract wallets without protocol changes.", off: 44, s: ['EntryPoint contract', 'UserOperation', 'Bundlers', 'Paymasters'] }
     ]},
     { id: 'eu', label: 'EU-regulated', sub: 'State-anchored', cls: 'c-eu', events: [
-      { y: 2014, t: 'eIDAS 1', p: "eIDAS Regulation (2014) — original EU framework for electronic identification and trust services. Pre-SSI in design." },
-      { y: 2019, t: 'EBSI + ESSIF', p: "European Blockchain Services Infrastructure launched 2019, alongside ESSIF (European Self-Sovereign Identity Framework). First EU foray into SSI." },
-      { y: 2021, t: 'eIDAS 2 proposed', p: "Proposal for eIDAS 2.0 published June 2021, introducing the European Digital Identity Wallet concept." },
-      { y: 2024, t: 'eIDAS 2 adopted', p: "eIDAS 2.0 (Regulation EU 2024/1183) adopted in May 2024, mandating EUDI Wallets across all member states." },
-      { y: 2024, t: 'Implementing Acts', p: "Implementing Acts of eIDAS 2 (2024) — the detailed technical and governance rules. Define ARF requirements.", off: 22 },
-      { y: 2026, t: 'EUDI rollout', p: "End of 2026 — the hard deadline by which every EU member state must provide at least one EUDI Wallet to citizens." }
+      { y: 2014, t: 'eIDAS 1', p: "eIDAS Regulation (2014) — original EU framework for electronic identification and trust services. Pre-SSI in design.", s: ['PKI', 'X.509 qualified certificates', 'QTSPs'] },
+      { y: 2019, t: 'EBSI + ESSIF', p: "European Blockchain Services Infrastructure launched 2019, alongside ESSIF (European Self-Sovereign Identity Framework). First EU foray into SSI.", s: ['EBSI (permissioned)', 'did:ebsi', 'JSON-LD VCs', 'ETSI alignment'] },
+      { y: 2021, t: 'eIDAS 2 proposed', p: "Proposal for eIDAS 2.0 published June 2021, introducing the European Digital Identity Wallet concept.", s: ['Legislative proposal', 'No implementation yet'] },
+      { y: 2024, t: 'eIDAS 2 adopted', p: "eIDAS 2.0 (Regulation EU 2024/1183) adopted in May 2024, mandating EUDI Wallets across all member states.", s: ['Regulation EU 2024/1183', 'Legal framework'] },
+      { y: 2024, t: 'Implementing Acts', p: "Implementing Acts of eIDAS 2 (2024) — the detailed technical and governance rules. Define ARF requirements.", off: 22, s: ['Architecture Reference Framework (ARF)', 'Technical specs', 'Certification scheme'] },
+      { y: 2026, t: 'EUDI rollout', p: "End of 2026 — the hard deadline by which every EU member state must provide at least one EUDI Wallet to citizens.", s: ['SD-JWT VC', 'ISO mdoc (18013-5)', 'OID4VCI / OID4VP', 'SIOPv2', 'EU Trust List', 'Token Status List'] }
     ]},
     { id: 'peer', label: 'Peer attestation / ZK', sub: 'Composability-first', cls: 'c-peer', events: [
-      { y: 2019, t: 'Semaphore', p: "Semaphore (PSE / Ethereum Foundation, 2019) — ZK-SNARK group membership proofs. Foundation for later anonymous reputation systems." },
-      { y: 2019, t: 'BrightID', p: "BrightID (2019) — social-graph proof-of-personhood. No biometrics, relies on verification parties and social trust.", off: 22 },
-      { y: 2021, t: 'Proof of Humanity', p: "Proof of Humanity (2021) — deposit-backed human registry tied to Kleros arbitration. Has seen forks and governance struggles." },
-      { y: 2022, t: 'Soulbound paper', p: "Weyl, Ohlhaver, and Buterin's Decentralized Society: Finding Web3's Soul (May 2022) — the 'soulbound tokens' manifesto seeding peer attestation." },
-      { y: 2022, t: 'Polygon ID', p: "Polygon ID (launched 2022) — ZK-based credential stack using Circom circuits. SDK for dApps to verify credentials privately.", off: 22 },
-      { y: 2022, t: 'Gitcoin Passport', p: "Gitcoin Passport (2022) — aggregates sybil-resistance signals from many providers into a portable score for airdrops and grants.", off: 44 },
-      { y: 2022, t: 'Worldcoin / World ID', p: "Worldcoin launched 2022 with World ID — ZK-based proof-of-personhood using iris biometrics. Controversial on privacy and coercion grounds." },
-      { y: 2023, t: 'EAS mainnet', p: "Ethereum Attestation Service deployed to mainnet 2023 — two simple contracts (SchemaRegistry + EAS) enabling permissionless onchain or offchain attestations." },
-      { y: 2024, t: 'Humanity Protocol', p: "Humanity Protocol (2024) — palm-print based proof-of-personhood, positioned as an alternative to World ID's iris scanning." }
+      { y: 2019, t: 'Semaphore', p: "Semaphore (PSE / Ethereum Foundation, 2019) — ZK-SNARK group membership proofs. Foundation for later anonymous reputation systems.", s: ['Groth16 zkSNARKs', 'Circom circuits', 'Merkle tree membership'] },
+      { y: 2019, t: 'BrightID', p: "BrightID (2019) — social-graph proof-of-personhood. No biometrics, relies on verification parties and social trust.", off: 22, s: ['Social graph', 'SybilRank algorithm', 'Mobile app'] },
+      { y: 2021, t: 'Proof of Humanity', p: "Proof of Humanity (2021) — deposit-backed human registry tied to Kleros arbitration. Has seen forks and governance struggles.", s: ['Kleros arbitration', 'Video submissions', 'ETH deposits'] },
+      { y: 2022, t: 'Soulbound paper', p: "Weyl, Ohlhaver, and Buterin's Decentralized Society: Finding Web3's Soul (May 2022) — the 'soulbound tokens' manifesto seeding peer attestation.", s: ['Conceptual paper', 'SBT concept', 'No reference impl.'] },
+      { y: 2022, t: 'Polygon ID', p: "Polygon ID (launched 2022) — ZK-based credential stack using Circom circuits. SDK for dApps to verify credentials privately.", off: 22, s: ['Iden3 protocol', 'Circom circuits', 'JWZ', 'BJJ signatures', 'Sparse Merkle Trees'] },
+      { y: 2022, t: 'Gitcoin Passport', p: "Gitcoin Passport (2022) — aggregates sybil-resistance signals from many providers into a portable score for airdrops and grants.", off: 44, s: ['EAS (migrated from Ceramic)', 'Stamp providers', 'Humanity score'] },
+      { y: 2022, t: 'Worldcoin / World ID', p: "Worldcoin launched 2022 with World ID — ZK-based proof-of-personhood using iris biometrics. Controversial on privacy and coercion grounds.", s: ['Semaphore protocol', 'Iris biometrics (Orb)', 'World ID SDK', 'Anonymous Actions'] },
+      { y: 2023, t: 'EAS mainnet', p: "Ethereum Attestation Service deployed to mainnet 2023 — two simple contracts (SchemaRegistry + EAS) enabling permissionless onchain or offchain attestations.", s: ['Solidity', 'SchemaRegistry.sol + EAS.sol', 'EIP-712 signatures', 'On- or off-chain'] },
+      { y: 2024, t: 'Humanity Protocol', p: "Humanity Protocol (2024) — palm-print based proof-of-personhood, positioned as an alternative to World ID's iris scanning.", s: ['Palm biometrics', 'Humanity Chain', 'ZK proofs'] }
     ]}
   ];
   const yearsEl = document.getElementById('tl-years-axis');
@@ -231,11 +235,19 @@
   const infoTag = document.getElementById('info-tag');
   const infoTitle = document.getElementById('info-title');
   const infoDesc = document.getElementById('info-desc');
-  function showInfo(trackCls, trackId, year, title, desc) {
+  const infoStack = document.getElementById('info-stack');
+  function showInfo(trackCls, trackId, year, title, desc, stack) {
     infoTag.className = 'tag ' + trackCls;
     infoTag.textContent = TRACK_LABELS[trackId];
     infoTitle.textContent = year + ' — ' + title;
     infoDesc.textContent = desc;
+    if (stack && stack.length) {
+      infoStack.innerHTML = '<span class="info-stack-label">Stack</span>' +
+        stack.map(s => '<span class="info-stack-chip">' + s + '</span>').join('');
+      infoStack.style.display = 'flex';
+    } else {
+      infoStack.style.display = 'none';
+    }
     infoBar.classList.add('show');
   }
   document.getElementById('info-close').onclick = () => infoBar.classList.remove('show');
@@ -254,7 +266,7 @@
       e.style.left = pct(ev.y) + '%';
       e.style.top = (6 + (ev.off || 0)) + 'px';
       e.innerHTML = '<span class="yr">' + ev.y + '</span>' + ev.t;
-      e.onclick = () => showInfo(tr.cls, tr.id, ev.y, ev.t, ev.p);
+      e.onclick = () => showInfo(tr.cls, tr.id, ev.y, ev.t, ev.p, ev.s);
       lane.appendChild(e);
     });
     const maxOff = Math.max(0, ...tr.events.map(ev => ev.off || 0));
