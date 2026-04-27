@@ -63,8 +63,8 @@
   .tl-track-label { width: 140px; padding: 8px 14px 8px 0; font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--text-secondary); flex-shrink: 0; position: sticky; left: 0; z-index: 2; background: var(--bg-primary); border-right: 1px solid var(--border-tertiary); }
   .tl-track-label .sub { font-weight: 400; font-size: 11px; color: var(--text-tertiary); display: block; margin-top: 2px; }
   .tl-lane { position: relative; flex: 1; min-height: 52px; }
-  .tl-event { position: absolute; transform: translateX(-50%); padding: 3px 7px; border-radius: 5px; font-size: 11px; cursor: pointer; white-space: nowrap; border: 1px solid; line-height: 1.2; transition: transform .12s; }
-  .tl-event:hover { transform: translateX(-50%) translateY(-1px); }
+  .tl-event { position: absolute; transform: translateX(-50%); padding: 3px 7px; border-radius: 5px; font-size: 11px; cursor: pointer; white-space: nowrap; border: 1px solid; line-height: 1.2; transition: transform .12s, box-shadow .12s; z-index: 1; }
+  .tl-event:hover { transform: translateX(-50%) translateY(-1px); z-index: 5; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
   .tl-event .yr { font-size: 10px; opacity: .7; margin-right: 3px; }
   .c-root   { background: #f1efe8; border-color: #b4b2a9; color: #2c2c2a; }
   .c-hyper  { background: #eeedfe; border-color: #afa9ec; color: #26215c; }
@@ -110,7 +110,28 @@
     font-size: 13px; color: var(--text-secondary);
   }
   .reading-notes h2 { font-size: 15px; font-weight: 500; margin: 0 0 8px; color: var(--text-primary); }
+  .reading-notes h3 { font-size: 14px; font-weight: 500; margin: 18px 0 6px; color: var(--text-primary); }
   .reading-notes p { margin: 0 0 10px; }
+  .callout {
+    margin-top: 22px; padding: 16px 18px;
+    border-left: 3px solid #ba7517;
+    background: rgba(186, 117, 23, 0.06);
+    border-radius: 0 8px 8px 0;
+    color: var(--text-primary);
+  }
+  @media (prefers-color-scheme: dark) {
+    .callout { background: rgba(186, 117, 23, 0.12); }
+  }
+  .callout h3 { margin-top: 0; }
+  .callout p { font-size: 13px; color: var(--text-secondary); }
+  .callout p strong { color: var(--text-primary); }
+  .callout .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; font-size: 12px; }
+  .callout .split > div { padding: 10px 12px; background: var(--bg-primary); border: 1px solid var(--border-tertiary); border-radius: 6px; }
+  .callout .split h4 { font-size: 12px; font-weight: 500; margin: 0 0 4px; color: var(--text-primary); }
+  .callout .split p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
+  @media (max-width: 720px) {
+    .callout .split { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -143,6 +164,23 @@
     <p><strong>EU-regulated</strong> — State-anchored identity with legal recognition. Ideology: legitimacy derives from the state.</p>
     <p><strong>Peer attestation / ZK</strong> — Composability-first. Ideology: sovereignty comes from no privileged issuer, not from well-structured credentials.</p>
     <p style="margin-top: 16px;"><em>Three convergence moments:</em> 2017 (DIF, VC WG, Indy, ERC-725 — the Big Bang), 2022 (DID Core Rec, Soulbound, Worldcoin/Polygon ID/Gitcoin Passport, eIDAS 2 negotiation — the tracks start competing), 2026 (EUDI rollout deadline forces everyone else to decide).</p>
+
+    <div class="callout">
+      <h3>The fundamental split: keeping things separate vs. joining them up</h3>
+      <p>The deepest divide across these tracks isn't which blockchain or which file format. It's a simpler question: when someone collects credentials about themselves, should the system <strong>actively prevent</strong> outsiders from connecting those credentials together — or should it <strong>actively encourage</strong> connecting them, so a public profile can emerge?</p>
+      <p>An everyday analogy: imagine you have a driver's license, a university diploma, and a gym membership. The "keep separate" camp says: when you show your license to the bartender, the bartender should learn only that you're old enough — nothing else, and no two bartenders should be able to compare notes that you visited them both. The "join up" camp says the opposite: publish your credentials so anyone can see the full picture, because that's how trust and reputation get built in public.</p>
+      <div class="split">
+        <div>
+          <h4>Keep things separate</h4>
+          <p>Hyperledger / Sovrin · W3C / DIF · EU-regulated. Each credential check is a private, one-time interaction. The system fights against anyone joining your credentials into a profile. <strong>Reputation graphs don't fit here</strong> — they'd undo the privacy guarantees on purpose.</p>
+        </div>
+        <div>
+          <h4>Join things up</h4>
+          <p>Ethereum-native · Peer attestation / ZK. Attestations are typically public (or at least linkable) and meant to be combined into a profile. <strong>Reputation graphs are the natural result</strong>, and the discoverability they enable — finding people, building trust in public — is the whole point.</p>
+        </div>
+      </div>
+      <p style="margin-top: 12px;">So whether reputation graphs "count as SSI" depends on which definition of SSI you're using. If SSI means <em>private, controlled credential sharing</em>, graphs sit outside it. If SSI means <em>any system where users own and present their own credentials</em>, graphs are squarely inside it. Both readings are common in the field — which is why the same word ends up describing very different products.</p>
+    </div>
   </div>
 </main>
 
@@ -210,7 +248,7 @@
       { y: 2019, t: 'Semaphore', p: "Semaphore (PSE / Ethereum Foundation, 2019) — ZK-SNARK group membership proofs. Foundation for later anonymous reputation systems.", s: ['Groth16 zkSNARKs', 'Circom circuits', 'Merkle tree membership'] },
       { y: 2019, t: 'BrightID', p: "BrightID (2019) — social-graph proof-of-personhood. No biometrics, relies on verification parties and social trust.", off: 22, s: ['Social graph', 'SybilRank algorithm', 'Mobile app'] },
       { y: 2021, t: 'Proof of Humanity', p: "Proof of Humanity (2021) — deposit-backed human registry tied to Kleros arbitration. Has seen forks and governance struggles.", s: ['Kleros arbitration', 'Video submissions', 'ETH deposits'] },
-      { y: 2022, t: 'Soulbound paper', p: "Weyl, Ohlhaver, and Buterin's Decentralized Society: Finding Web3's Soul (May 2022) — the 'soulbound tokens' manifesto seeding peer attestation.", off: 66, s: ['Conceptual paper', 'SBT concept', 'No reference impl.'] },
+      { y: 2022, t: 'Soulbound paper', p: "Weyl, Ohlhaver, and Buterin's Decentralized Society: Finding Web3's Soul (May 2022) — the 'soulbound tokens' manifesto seeding peer attestation.", s: ['Conceptual paper', 'SBT concept', 'No reference impl.'] },
       { y: 2022, t: 'Polygon ID', p: "Polygon ID (launched 2022) — ZK-based credential stack using Circom circuits. SDK for dApps to verify credentials privately.", off: 22, s: ['Iden3 protocol', 'Circom circuits', 'JWZ', 'BJJ signatures', 'Sparse Merkle Trees'] },
       { y: 2022, t: 'Gitcoin Passport', p: "Gitcoin Passport (2022) — aggregates sybil-resistance signals from many providers into a portable score for airdrops and grants.", off: 44, s: ['EAS (migrated from Ceramic)', 'Stamp providers', 'Humanity score'] },
       { y: 2022, t: 'Worldcoin / World ID', p: "Worldcoin launched 2022 with World ID — ZK-based proof-of-personhood using iris biometrics. Controversial on privacy and coercion grounds.", s: ['Semaphore protocol', 'Iris biometrics (Orb)', 'World ID SDK', 'Anonymous Actions'] },
